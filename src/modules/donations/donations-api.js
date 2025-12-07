@@ -1,19 +1,11 @@
-import { BaseResponse, PaginatedRequestProps, PaginatedResponse, httpClient } from "@/lib/http-client";
+import { httpClient } from "@/lib/http-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Donation, DonationPreStoreData, DonationPreview } from "./donation-types";
 
-type UseGetDonationsProps = PaginatedRequestProps & {
-    benefactorID?: number;
-    type?: number;
-    startDate?: string;
-    endDate?: string;
-};
-
-export const useGetDonations = (props: UseGetDonationsProps) => {
+export const useGetDonations = (props) => {
     return useQuery({
         queryKey: ["donations", props],
         async queryFn() {
-            const response = await httpClient.get<PaginatedResponse<DonationPreview>>("/donation", {
+            const response = await httpClient.get("/donation", {
                 params: props
             });
             return response.data.data;
@@ -25,28 +17,17 @@ export const useGetDonationDetails = ({ id }) =>
     useQuery({
         queryKey: ["donationDetails", id],
         async queryFn() {
-            const response = await httpClient.get<BaseResponse<Donation>>("/donation/" + id);
+            const response = await httpClient.get("/donation/" + id);
             return response.data.data;
         },
         enabled: !!id
     });
 
-type AddDonationRequest = {
-    benefactor_id: number; // 0 == unknown person
-    name: string;
-    type_id: number;
-    deliver_name: string; //The name of the person who delivered the aid to the association
-    notes?: string;
-    recived_at: string; //2022-05-05 //Need an option to specify today's date,and through a calendar
-    recived_by: number; //Employee who received the donation is not necessarily the same person
-    items: { name: string; amount: number; unit: string }[];
-};
-
 export const useAddDonation = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        async mutationFn(params: AddDonationRequest) {
+        async mutationFn(params) {
             const response = await httpClient.post("/donation", params);
             await queryClient.invalidateQueries(["donations"]);
 
@@ -55,22 +36,11 @@ export const useAddDonation = () => {
     });
 };
 
-type EditDonationRequest = AddDonationRequest & {
-    id: string;
-    deleted_items: number[];
-    edited_items: {
-        id: number;
-        name: string;
-        amount: string;
-        unit: string;
-    }[];
-};
-
 export const useEditDonation = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        async mutationFn(params: EditDonationRequest) {
+        async mutationFn(params) {
             const response = await httpClient.put("/donation/" + params.id, params);
             await queryClient.invalidateQueries(["donations"]);
 
@@ -83,7 +53,7 @@ export const useDeleteDonation = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        async mutationFn(donationId: any) {
+        async mutationFn(donationId) {
             const response = await httpClient.delete("/donation/" + donationId);
             await queryClient.invalidateQueries(["donations"]);
 
@@ -98,7 +68,7 @@ export const useGetDonationPreStoreData = () => {
     return useQuery({
         queryKey: ["DonationPreStoreData"],
         async queryFn() {
-            const response = await httpClient.get<BaseResponse<DonationPreStoreData>>("/donation/requestData");
+            const response = await httpClient.get("/donation/requestData");
             return response.data.data;
         }
     });

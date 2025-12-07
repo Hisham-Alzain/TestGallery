@@ -1,14 +1,14 @@
 import React from "react";
 import { Skeleton } from "@mui/material";
 import FilterButtons from "@/shared/FilterButtons";
-import { Filter, useSubFilter } from "./hooks/useSubFilter";
+import { useSubFilter } from "./hooks/useSubFilter";
 import { useFilterStore } from "./components/store/useYearFilterStore";
 import { useParentIDStore } from "./components/store/useParentIDStore";
 import { shallow } from "zustand/shallow";
 
 
 
-const SubFilters: React.FC = () => {
+const SubFilters = () => {
     const selectedFilterId = useFilterStore((state) => state.selectedFilterId);
     const selectedFilterIds = useParentIDStore((state) => state.selectedFilterIds ,shallow);
 

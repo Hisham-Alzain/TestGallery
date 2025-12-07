@@ -1,12 +1,11 @@
-import { PaginatedRequestProps, PaginatedResponse, httpClient } from "@/lib/http-client";
+import { httpClient } from "@/lib/http-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppNotification, MyNotification } from "./notification-type";
 
-export const useGetNotifications = (props: PaginatedRequestProps = {}) => {
+export const useGetNotifications = (props = {}) => {
     return useQuery({
         queryKey: ["notifications", props],
         async queryFn() {
-            const response = await httpClient.get<PaginatedResponse<AppNotification>>("/notification", {
+            const response = await httpClient.get("/notification", {
                 params: props
             });
 
@@ -15,31 +14,23 @@ export const useGetNotifications = (props: PaginatedRequestProps = {}) => {
     });
 };
 
-export const useGetMyNotifications = (props: PaginatedRequestProps = {}) => {
+export const useGetMyNotifications = (props = {}) => {
     return useQuery({
         queryKey: ["myNotifications", props],
         async queryFn() {
-            const response = await httpClient.get<PaginatedResponse<MyNotification>>("/notification/getMy", {
+            const response = await httpClient.get("/notification/getMy", {
                 params: props
             });
 
             return response.data.data;
         }
     });
-};
-
-export type SendPrivateNotificationRequest = {
-    title: string;
-    body: string;
-    type: number;
-    target_users?: number | null;
-    ids_list?: number[];
 };
 
 export const useSendPrivateNotification = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        async mutationFn(params: SendPrivateNotificationRequest) {
+        async mutationFn(params) {
             const response = await httpClient.post("notification/private", params);
             await queryClient.invalidateQueries(["notifications"]);
 
@@ -51,7 +42,7 @@ export const useSendPrivateNotification = () => {
 export const useSendPublicNotification = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        async mutationFn(params: Pick<SendPrivateNotificationRequest, "body" | "title">) {
+        async mutationFn(params) {
             const response = await httpClient.post("notification/public", params);
             await queryClient.invalidateQueries(["notifications"]);
 
@@ -64,13 +55,13 @@ export const useDeleteNotification = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        async mutationFn(id: number) {
+        async mutationFn(id) {
             const response = await httpClient.delete("notification/" + id);
             return response.data;
         },
 
         onSuccess(data, id) {
-            queryClient.setQueryData<PaginatedResponse<AppNotification>["data"]>(["notifications"], (oldData) => {
+            queryClient.setQueryData(["notifications"], (oldData) => {
                 if (!oldData) return oldData;
 
                 const newData = {

@@ -1,33 +1,21 @@
-import { Button, InputBase, List, ListItem } from "@mui/material";
+import { InputBase } from "@mui/material";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
-import { Theme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { Settings } from "src/@core/context/settingsContext";
 import ModeToggler from "src/@core/layouts/components/shared-components/ModeToggler";
 import Paper from "@mui/material/Paper";
 import SearchIcon from "@mui/icons-material/Search";
-import DirectionsIcon from "@mui/icons-material/Directions";
 import { useSearchFilter } from "@/@core/hooks/useSearchFilter";
 import { useSearchStore } from "@/@core/components/store/useSearchValue";
-import useShowDefaultStore from "@/@core/components/store/useShowDefaultStore";
 import Image from "next/image";
-import { FilterCenterFocusOutlined } from "@mui/icons-material";
 import FilterListIcon from '@mui/icons-material/FilterList';
 import useShowDefaultStoreValue from "@/@core/components/store/useShowDefaultStoreValue";
 import useShowSideBar from "@/@core/components/store/useShowSideBar";
 import FilterAltSharpIcon from '@mui/icons-material/FilterAltSharp';
 
-interface Props {
-  hidden: boolean;
-  settings: Settings;
-  toggleNavVisibility: () => void;
-  saveSettings: (values: Settings) => void;
-}
-
-const AppBarContent = (props: Props) => {
+const AppBarContent = (props) => {
   const { hidden, settings, saveSettings , toggleNavVisibility } = props;
-  const hiddenSm = useMediaQuery((theme: Theme) => theme.breakpoints.down("sm"));
+  const hiddenSm = useMediaQuery((theme) => theme.breakpoints.down("sm"));
 
   const setSearchValue = useSearchStore((state) => state.setSearchValue);
   const searchValue = useSearchStore((state) => state.searchValue);

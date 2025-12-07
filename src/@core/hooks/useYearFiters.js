@@ -1,20 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { BaseResponse, httpClient } from "@/lib/http-client";
-import { HomeDetails } from "@/modules/home/home-types";
-
-
-export interface Filter {
-    id: number;
-    name: string;
-    created_at: string;
-    updated_at: string;
-  }
+import { httpClient } from "@/lib/http-client";
 
 export const useYearFilters = () => {
     return useQuery({
         queryKey: ["years_filter"],
         async queryFn() {
-            const response = await httpClient.get<BaseResponse<Filter>>("/years_filter");
+            const response = await httpClient.get("/years_filter");
 
             return response;
         },
